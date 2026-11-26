@@ -2,15 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-
-const STORAGE_KEY = 'gdl_cookie_consent';
+import { AD_CONSENT_EVENT, AD_CONSENT_KEY } from '../lib/adsterra';
 
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
     try {
-      if (!localStorage.getItem(STORAGE_KEY)) setVisible(true);
+      if (!localStorage.getItem(AD_CONSENT_KEY)) setVisible(true);
     } catch {
       setVisible(true);
     }
@@ -18,7 +17,8 @@ export function CookieConsent() {
 
   const choose = (value: 'accepted' | 'rejected') => {
     try {
-      localStorage.setItem(STORAGE_KEY, value);
+      localStorage.setItem(AD_CONSENT_KEY, value);
+      window.dispatchEvent(new Event(AD_CONSENT_EVENT));
     } catch {
       /* ignore */
     }

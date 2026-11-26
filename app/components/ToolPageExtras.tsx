@@ -11,6 +11,7 @@ import {
   type ToolPageData,
 } from '../lib/tool-page-html';
 import { fetchToolPageContent } from '../admin/lib/tool-pages-api';
+import { AdsterraInContent, AdsterraSidebar } from './AdsterraAds';
 
 export function ToolPageExtras({ tool }: { tool: Tool }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -63,9 +64,12 @@ export function ToolPageExtras({ tool }: { tool: Tool }) {
                 ))}
               </dl>
             </div>
+            <AdsterraSidebar />
           </aside>
         </div>
       </section>
+
+      <AdsterraInContent />
 
       <section className="bg-slate-950 text-white">
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-16 lg:py-20">

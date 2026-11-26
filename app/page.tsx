@@ -13,6 +13,7 @@ import { getSiteUrl } from './lib/site';
 import { JsonLd } from './components/JsonLd';
 import { webApplicationLd } from './lib/json-ld';
 import { fetchHomePageContent } from './admin/lib/home-page-api';
+import { AdsterraInContent } from './components/AdsterraAds';
 
 export const dynamic = 'force-dynamic';
 
@@ -49,6 +50,8 @@ export default async function Home() {
         <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <ToolsCatalog mode="home" home={home} />
         </div>
+
+        <AdsterraInContent />
 
         <HowOurToolsWork home={home} />
 

@@ -3,6 +3,7 @@ import { TOOLS, type Tool } from '../lib/tools';
 import { blogPostPath } from '../lib/site';
 import type { BlogPost } from '../admin/lib/posts-api';
 import type { TocItem } from '../lib/blog-toc';
+import { AdsterraSidebar } from './AdsterraAds';
 
 const POPULAR_SLUGS = [
   'merge-pdf',
@@ -110,6 +111,8 @@ export function BlogPostSidebar({
           Browse all tools →
         </Link>
       </div>
+
+      <AdsterraSidebar />
 
       {related.length > 0 && (
         <div className="p-5 border-b border-slate-100">

@@ -4,6 +4,7 @@ import { notFound, redirect } from 'next/navigation';
 import { SiteShell } from '../../components/SiteShell';
 import { BlogFaqList } from '../../components/BlogFaqList';
 import { BlogPostSidebar } from '../../components/BlogPostSidebar';
+import { AdsterraInContent } from '../../components/AdsterraAds';
 import {
   fetchPublishedPostBySlug,
   fetchPublishedPosts,
@@ -242,6 +243,8 @@ export default async function BlogPostPage({
               className="prose-page prose-blog text-slate-700 text-[16px] leading-[1.8]"
               dangerouslySetInnerHTML={{ __html: bodyHtml }}
             />
+
+            <AdsterraInContent />
 
             <BlogFaqList faqs={faqs} />
 
