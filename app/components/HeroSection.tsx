@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { TOOLS, CATEGORIES } from '../lib/tools';
+import { TOOLS, CATEGORIES, catalogTools } from '../lib/tools';
 import { fillHomeVars, type HomePageContent } from '../lib/home-page';
 
 const FEATURED_SLUGS = ['merge-pdf', 'compress-pdf', 'pdf-to-image', 'remove-background', 'ocr-pdf', 'watermark-pdf'];
@@ -13,7 +13,7 @@ export function HeroSection({ home }: { home: HomePageContent }) {
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
 
-  const totalTools = TOOLS.length;
+  const totalTools = catalogTools().length;
   const featuredTools = useMemo(
     () => FEATURED_SLUGS.map((slug) => TOOLS.find((t) => t.slug === slug)).filter(Boolean),
     [],

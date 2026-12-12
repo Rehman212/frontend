@@ -4,6 +4,7 @@ import ToolClient from './ToolClient';
 import { JsonLd } from '../../components/JsonLd';
 import { breadcrumbLd } from '../../lib/json-ld';
 import { getSiteUrl } from '../../lib/site';
+import { fetchToolPageContent } from '../../admin/lib/tool-pages-api';
 
 function slugFromParams(slug: string | string[]) {
   return Array.isArray(slug) ? slug.join('/') : slug;
@@ -21,8 +22,13 @@ export async function generateMetadata(
   const tool = TOOLS.find((t) => t.slug === slug);
   if (!tool) return { title: 'Tool Not Found | GoDocLab' };
 
-  const title       = tool.seoTitle       ?? `${tool.name} — Free Online Tool | GoDocLab`;
-  const description = tool.seoDescription ?? tool.description;
+  const cms = await fetchToolPageContent(slug);
+  const title =
+    cms.seoTitle?.trim() ||
+    tool.seoTitle ||
+    `${tool.name} — Free Online Tool | GoDocLab`;
+  const description =
+    cms.seoDescription?.trim() || tool.seoDescription || tool.description;
 
   return {
     title,

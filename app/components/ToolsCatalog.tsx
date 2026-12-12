@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { TOOLS, CATEGORIES, type Tool } from '../lib/tools';
+import { catalogTools, CATEGORIES, type Tool, toolLinkLabel } from '../lib/tools';
 import type { HomePageContent } from '../lib/home-page';
 
 type Category = (typeof CATEGORIES)[number];
@@ -21,6 +21,7 @@ const TAB_LABELS: Record<string, string> = {
   'img-enhance': 'Image Enhance',
   'img-effects': 'Image Effects',
   'img-edit': 'Image Edit',
+  optimize: 'Compress & Repair',
 };
 
 const POPULAR_SLUGS = new Set([
@@ -83,7 +84,7 @@ function ToolCard({ tool }: { tool: Tool }) {
         <div className="flex-1 min-w-0 pt-0.5">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-sm sm:text-[15px] font-bold text-slate-900 leading-snug group-hover:text-[#2596be] transition-colors line-clamp-2">
-              {tool.name}
+              {toolLinkLabel(tool)}
             </h3>
 
             <div className="flex items-center gap-1 shrink-0">
@@ -135,7 +136,7 @@ export function ToolsCatalog({
   const categoriesWithTools = useMemo(
     () =>
       CATEGORIES.filter((category) =>
-        TOOLS.some((t) => t.category === category.id),
+        catalogTools().some((t) => t.category === category.id),
       ),
     [],
   );
@@ -146,7 +147,10 @@ export function ToolsCatalog({
   const [query, setQuery] = useState('');
 
   const filteredTools = useMemo(() => {
-    let list = activeTab === ALL_TAB ? TOOLS : TOOLS.filter((t) => t.category === activeTab);
+    let list =
+      activeTab === ALL_TAB
+        ? catalogTools()
+        : catalogTools().filter((t) => t.category === activeTab);
     const q = query.trim().toLowerCase();
     if (q) {
       list = list.filter(
@@ -198,7 +202,7 @@ export function ToolsCatalog({
               href="/tools"
               className="inline-flex mt-4 text-sm font-bold text-[#2596be] hover:underline"
             >
-              Browse all {TOOLS.length} tools →
+              Browse all {catalogTools().length} tools →
             </Link>
           )}
         </div>
@@ -259,13 +263,13 @@ export function ToolsCatalog({
                   activeTab === ALL_TAB ? 'text-white/70' : 'text-slate-400'
                 }`}
               >
-                {TOOLS.length}
+                {catalogTools().length}
               </span>
             </button>
           )}
 
           {categoriesWithTools.map((category) => {
-            const count = TOOLS.filter((t) => t.category === category.id).length;
+            const count = catalogTools().filter((t) => t.category === category.id).length;
             const selected = activeTab === category.id;
             return (
               <button
@@ -317,7 +321,7 @@ export function ToolsCatalog({
       {showAllTab && activeTab === ALL_TAB && !query.trim() && (
         <div className="flex items-center justify-center gap-2 mb-6 text-sm text-slate-500">
           <span>
-            Showing all <strong className="text-slate-800">{TOOLS.length}</strong> free tools
+            Showing all <strong className="text-slate-800">{catalogTools().length}</strong> free tools
           </span>
         </div>
       )}

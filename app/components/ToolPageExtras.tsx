@@ -12,6 +12,7 @@ import {
 } from '../lib/tool-page-html';
 import { fetchToolPageContent } from '../admin/lib/tool-pages-api';
 import { AdsterraInContent, AdsterraSidebar } from './AdsterraAds';
+import { guidesForTool } from '../lib/tool-guides';
 
 export function ToolPageExtras({ tool }: { tool: Tool }) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -19,6 +20,7 @@ export function ToolPageExtras({ tool }: { tool: Tool }) {
   const accent = tool.color;
   const category = categoryLabel(tool);
   const related = relatedToolsFor(tool);
+  const guides = guidesForTool(tool.slug);
 
   useEffect(() => {
     let cancelled = false;
@@ -133,6 +135,31 @@ export function ToolPageExtras({ tool }: { tool: Tool }) {
           </div>
         </div>
       </section>
+
+      {guides.length > 0 && (
+        <section className="bg-white border-t border-slate-200">
+          <div className="max-w-[1400px] mx-auto px-4 sm:px-6 py-12 lg:py-16">
+            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-400 mb-3">
+              Learn how
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mb-6">
+              Guides for {page.heroTitle || tool.name}
+            </h2>
+            <ul className="space-y-3">
+              {guides.map((guide) => (
+                <li key={guide.href}>
+                  <Link
+                    href={guide.href}
+                    className="text-base font-semibold text-[#2596be] hover:underline"
+                  >
+                    {guide.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="bg-white">

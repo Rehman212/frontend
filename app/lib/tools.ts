@@ -33,12 +33,16 @@ export interface Tool {
   /** SEO overrides — if omitted the tool name/description are used as fallbacks */
   seoTitle?: string;
   seoDescription?: string;
+  /** Link text on homepage /tools cards. Defaults to name. */
+  keywordAnchor?: string;
+  /** Hide from public catalogs while keeping the slug for redirects. */
+  hiddenFromCatalog?: boolean;
 }
 
 export const CATEGORIES = [
   // ── PDF Categories ──────────────────────────────────────────────────────
   { id: 'organize',    label: 'Merge, Split & Organize',   color: '#3b82f6', icon: '🔀' },
-  // { id: 'optimize',    label: 'Document Optimization',     color: '#06b6d4', icon: '⚡' },
+  { id: 'optimize',    label: 'Compress & Repair',         color: '#06b6d4', icon: '⚡' },
   { id: 'to-pdf',      label: 'Convert TO PDF',            color: '#22c55e', icon: '⬆️' },
   { id: 'from-pdf',    label: 'Convert FROM PDF',          color: '#16a34a', icon: '⬇️' },
   { id: 'edit',        label: 'PDF Content Editing',       color: '#f97316', icon: '✏️' },
@@ -58,6 +62,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'merge-pdf',
     name: 'Merge PDF',
+    keywordAnchor: 'Merge PDF files online',
     description: 'Combine multiple PDF files into one single document',
     icon: '🔀',
     color: '#3b82f6',
@@ -103,8 +108,10 @@ export const TOOLS: Tool[] = [
       { name: 'ranges', label: 'Page Ranges (e.g. 1-3, 5)', type: 'text', defaultValue: '1-999', placeholder: '1-3, 5' },
       { name: 'fixed_range', label: 'Pages per split', type: 'number', defaultValue: 1 },
     ],
-    seoTitle: 'Free PDF Split Tool | Split PDFs Online',
-    seoDescription: 'Use our free PDF split tool to split PDF files into pages instantly online. Fast, easy, and 100% free—no installation needed. Try GoDocLab now!',
+    keywordAnchor: 'Split PDF online free',
+    seoTitle: 'Split PDF Online Free | Split PDF Files in Seconds',
+    seoDescription:
+      'Split PDF online free with GoDocLab. Split PDF files by page, size or bookmark in seconds, no sign-up and no install.',
   },
   {
     slug: 'selective-merge',
@@ -310,8 +317,10 @@ export const TOOLS: Tool[] = [
     params: [
       { name: 'pages', label: 'Page Order (e.g. 3,1,2 or 1-3,5)', type: 'text', defaultValue: '', placeholder: '3,1,2 or 1-3,5' },
     ],
-    seoTitle: 'Free PDF Organizer Tool | Organize PDFs Online',
-    seoDescription: 'Free PDF Organizer Tool lets you organize PDFs easily. Free PDF Organizer Tool helps you rearrange, merge, sort and organize pages online instantly.',
+    keywordAnchor: 'Free PDF organizer',
+    seoTitle: 'Free PDF Organizer | Organize PDF Pages Online',
+    seoDescription:
+      'Free PDF organizer by GoDocLab. Organize PDF pages, reorder, rotate and delete pages online for free, no sign-up and no install.',
   },
   {
     slug: 'translate-pdf',
@@ -629,6 +638,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'extract-pdf',
     name: 'Extract Pages',
+    hiddenFromCatalog: true,
     description: 'Extract pages or images from a PDF as a ZIP archive',
     icon: '📤',
     color: '#16a34a',
@@ -850,7 +860,8 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'pdf-remove-watermark',
-    name: 'Remove Watermark',
+    name: 'Remove Watermark from PDF',
+    keywordAnchor: 'Remove watermark from PDF',
     description: 'Remove text or image watermarks from PDF pages',
     icon: '🧹',
     color: '#f97316',
@@ -1255,8 +1266,10 @@ export const TOOLS: Tool[] = [
     params: [
       { name: 'password', label: 'Password', type: 'password', placeholder: 'Enter password', defaultValue: '' },
     ],
-    seoTitle: 'Free PDF Protect Tool | Secure PDFs Online',
-    seoDescription: 'Use our free PDF Protect tool to secure your PDF files with password protection instantly. Fast, easy, and 100% online — no installation needed.',
+    keywordAnchor: 'Add password to PDF',
+    seoTitle: 'Add Password to PDF | Protect PDF Online Free',
+    seoDescription:
+      'Add a password to PDF online free with GoDocLab. Protect PDF files in seconds, no sign-up and no install.',
   },
   {
     slug: 'unlock-pdf',
@@ -1283,8 +1296,10 @@ export const TOOLS: Tool[] = [
         required: true,
       },
     ],
-    seoTitle: 'Free PDF Unlock Tool | Remove PDF Password Online',
-    seoDescription: 'Use our free PDF unlock tool to remove password from PDF instantly online. Fast, easy, and 100% free—no installation needed. Try GoDocLab now!',
+    keywordAnchor: 'Unlock PDF online',
+    seoTitle: 'Unlock PDF Online Free | Remove PDF Password',
+    seoDescription:
+      'Unlock PDF online free with GoDocLab. Remove PDF password protection in seconds, no sign-up and no install.',
   },
   {
     slug: 'set-permissions',
@@ -2232,7 +2247,8 @@ export const TOOLS: Tool[] = [
   // ─── Watermark Removal ────────────────────────────────────────────────────
   {
     slug: 'remove-watermark',
-    name: 'Remove Watermark',
+    name: 'Remove Watermark from Image',
+    keywordAnchor: 'Remove watermark from image',
     description: 'Remove semi-transparent watermarks and overlay text from images',
     icon: '🧹',
     color: '#6366f1',
@@ -2262,3 +2278,11 @@ export const TOOLS: Tool[] = [
     seoDescription: 'Use our free remove watermark tool to delete watermarks from images instantly online. Fast, easy, and 100% free—no installation needed. Try GoDocLab!',
   },
 ];
+
+export function catalogTools(): Tool[] {
+  return TOOLS.filter((tool) => !tool.hiddenFromCatalog);
+}
+
+export function toolLinkLabel(tool: Tool) {
+  return tool.keywordAnchor?.trim() || tool.name;
+}

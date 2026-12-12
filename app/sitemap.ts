@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
-import { TOOLS } from './lib/tools';
+import { catalogTools } from './lib/tools';
+import { MERGED_PATHS, normalizeRedirectPath } from './lib/seo-redirects';
 import { blogPostUrl, getSiteUrl, normalizeSlug } from './lib/site';
 import { trustPageSlugs } from './lib/trust-pages';
 
@@ -95,9 +96,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${site}/tools` },
   ];
 
-  const toolRoutes: MetadataRoute.Sitemap = TOOLS.map((tool) => ({
-    url: `${site}/tool/${tool.slug}`,
-  }));
+  const toolRoutes: MetadataRoute.Sitemap = catalogTools()
+    .filter((tool) => !MERGED_PATHS.has(`/tool/${tool.slug}`))
+    .map((tool) => ({
+      url: `${site}/tool/${tool.slug}`,
+    }));
 
   const trustRoutes: MetadataRoute.Sitemap = trustPageSlugs().map((slug) => ({
     url: `${site}/${slug}`,
@@ -108,6 +111,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .map((post) => {
       const slug = normalizeSlug(post.slug);
       if (!slug) return null;
+      if (MERGED_PATHS.has(normalizeRedirectPath(`/blog/${slug}`))) return null;
       const lastModified = parseDate(post.updatedAt) ?? parseDate(post.createdAt);
       return {
         url: blogPostUrl(slug),

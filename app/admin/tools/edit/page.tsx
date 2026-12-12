@@ -13,7 +13,8 @@ import {
 } from '../../components/AdminUi';
 import { CATEGORIES, TOOLS } from '../../../lib/tools';
 import { useAuth } from '../../../context/AuthContext';
-import { fetchAdminToolPage } from '../../lib/tool-pages-api';
+import { fetchAdminToolPage, saveToolPageContent } from '../../lib/tool-pages-api';
+import { mergeToolPageData } from '../../../lib/tool-page-html';
 
 function EditToolForm() {
   const { token } = useAuth();
@@ -25,13 +26,38 @@ function EditToolForm() {
     ? CATEGORIES.find((c) => c.id === tool.category)?.label ?? tool.category
     : '';
   const [hasContent, setHasContent] = useState(false);
+  const [seoTitle, setSeoTitle] = useState('');
+  const [seoDescription, setSeoDescription] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!token || !slug) return;
+    if (!token || !slug || !tool) return;
     fetchAdminToolPage(token, slug)
-      .then((p) => setHasContent(!!p.content?.trim()))
+      .then((p) => {
+        const merged = mergeToolPageData(tool, p);
+        setHasContent(!!p.content?.trim());
+        setSeoTitle(merged.seoTitle || '');
+        setSeoDescription(merged.seoDescription || '');
+      })
       .catch(() => setHasContent(false));
-  }, [token, slug]);
+  }, [token, slug, tool]);
+
+  const handleSaveSeo = async () => {
+    if (!token || !slug) return;
+    setSaving(true);
+    setMessage('');
+    setError('');
+    try {
+      await saveToolPageContent(token, slug, { seoTitle, seoDescription });
+      setMessage('SEO title and description saved. Live tool page now uses them.');
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Save failed');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   if (!slug || !tool) {
     return (
@@ -51,7 +77,7 @@ function EditToolForm() {
     <div>
       <PageHeader
         title={`Edit: ${tool.name}`}
-        description="Catalog details (read-only). Open the editor to manage page content shown on the live tool URL."
+        description="SEO title and description are editable. Other catalog fields stay in code. Open the editor for page copy."
         action={
           <Link
             href="/admin/tools"
@@ -72,6 +98,18 @@ function EditToolForm() {
             : 'No custom content yet — open the editor to add it.'}
         </p>
       </div>
+
+      {(error || message) && (
+        <div
+          className={`mb-4 px-4 py-3 rounded-lg text-sm border ${
+            error
+              ? 'bg-red-50 text-red-700 border-red-100'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-100'
+          }`}
+        >
+          {error || message}
+        </div>
+      )}
 
       <div className="grid lg:grid-cols-[1fr_280px] gap-5">
         <Card>
@@ -101,17 +139,15 @@ function EditToolForm() {
             </div>
             <div>
               <FieldLabel>SEO Title</FieldLabel>
-              <TextInput value={tool.seoTitle || tool.name} onChange={() => {}} disabled />
+              <TextInput value={seoTitle} onChange={setSeoTitle} />
             </div>
             <div>
               <FieldLabel>SEO Description</FieldLabel>
-              <TextArea
-                value={tool.seoDescription || tool.description}
-                onChange={() => {}}
-                rows={3}
-                disabled
-              />
+              <TextArea value={seoDescription} onChange={setSeoDescription} rows={3} />
             </div>
+            <PrimaryButton onClick={() => void handleSaveSeo()} disabled={saving || !token}>
+              {saving ? 'Saving…' : 'Save SEO'}
+            </PrimaryButton>
             <div>
               <FieldLabel>API Endpoint</FieldLabel>
               <TextInput value={tool.apiEndpoint} onChange={() => {}} disabled />

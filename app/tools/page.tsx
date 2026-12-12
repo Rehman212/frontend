@@ -2,14 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SiteShell } from '../components/SiteShell';
 import { ToolsCatalog } from '../components/ToolsCatalog';
-import { TOOLS, CATEGORIES } from '../lib/tools';
+import { catalogTools, CATEGORIES } from '../lib/tools';
 import { getSiteUrl } from '../lib/site';
 
 const site = getSiteUrl();
-const pdfCount = TOOLS.filter((t) => !t.category.startsWith('img-')).length;
-const imgCount = TOOLS.filter((t) => t.category.startsWith('img-')).length;
+const listed = catalogTools();
+const pdfCount = listed.filter((t) => !t.category.startsWith('img-')).length;
+const imgCount = listed.filter((t) => t.category.startsWith('img-')).length;
 const categoryCount = CATEGORIES.filter((c) =>
-  TOOLS.some((t) => t.category === c.id),
+  listed.some((t) => t.category === c.id),
 ).length;
 
 export const metadata: Metadata = {
@@ -57,7 +58,7 @@ export default function ToolsPage() {
           <div className="max-w-3xl">
             <p className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#7dd3fc] bg-white/10 border border-white/15 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-              {TOOLS.length} free tools
+              {listed.length} free tools
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-black text-white tracking-tight leading-[1.12]">
               All PDF &amp; image tools
@@ -70,7 +71,7 @@ export default function ToolsPage() {
 
           <div className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-3xl">
             {[
-              { label: 'Total tools', value: String(TOOLS.length) },
+              { label: 'Total tools', value: String(listed.length) },
               { label: 'PDF tools', value: String(pdfCount) },
               { label: 'Image tools', value: String(imgCount) },
               { label: 'Categories', value: String(categoryCount) },

@@ -60,6 +60,8 @@ function ToolEditorForm() {
           saved.heroTitle?.trim() ||
           saved.heroDescription?.trim() ||
           saved.content?.trim() ||
+          saved.seoTitle?.trim() ||
+          saved.seoDescription?.trim() ||
           saved.features?.length ||
           saved.faqs?.length
         );
@@ -226,6 +228,27 @@ function ToolEditorForm() {
           className="xl:sticky xl:top-3 space-y-3 xl:max-h-[calc(100vh-5.5rem)] xl:overflow-y-auto xl:overscroll-contain pb-4"
           style={{ alignSelf: 'start' }}
         >
+          <Card padding="p-4">
+            <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">SEO</p>
+            <div className="space-y-3 mb-1">
+              <div>
+                <FieldLabel>SEO title</FieldLabel>
+                <TextInput
+                  value={data.seoTitle || ''}
+                  onChange={(seoTitle) => update({ seoTitle })}
+                />
+              </div>
+              <div>
+                <FieldLabel>SEO description</FieldLabel>
+                <TextArea
+                  value={data.seoDescription || ''}
+                  onChange={(seoDescription) => update({ seoDescription })}
+                  rows={3}
+                />
+              </div>
+            </div>
+          </Card>
+
           <Card padding="p-4">
             <p className="text-xs font-bold uppercase tracking-wider text-gray-500 mb-3">
               Editing:{' '}

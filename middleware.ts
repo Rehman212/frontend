@@ -1,7 +1,38 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
+import { SEO_REDIRECTS, normalizeRedirectPath } from './app/lib/seo-redirects';
 
-export function middleware(request: NextRequest) {
+const API = process.env.NEXT_PUBLIC_API_URL || 'https://api.godoclab.com/api';
+const STATIC_REDIRECTS = new Map(
+  SEO_REDIRECTS.map((item) => [normalizeRedirectPath(item.source), item.destination]),
+);
+
+type LiveRedirect = { fromPath: string; toPath: string; statusCode: number };
+let liveCache: { at: number; rows: LiveRedirect[] } | null = null;
+
+async function liveRedirects(): Promise<LiveRedirect[]> {
+  if (liveCache && Date.now() - liveCache.at < 60_000) return liveCache.rows;
+  try {
+    const res = await fetch(`${API}/redirects`, { cache: 'no-store' });
+    if (!res.ok) return liveCache?.rows ?? [];
+    const rows = (await res.json()) as LiveRedirect[];
+    liveCache = { at: Date.now(), rows: Array.isArray(rows) ? rows : [] };
+    return liveCache.rows;
+  } catch {
+    return liveCache?.rows ?? [];
+  }
+}
+
+function applyDestination(request: NextRequest, destination: string, status: number) {
+  if (/^https?:\/\//i.test(destination)) {
+    return NextResponse.redirect(destination, status);
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = destination.startsWith('/') ? destination : `/${destination}`;
+  return NextResponse.redirect(url, status);
+}
+
+export async function middleware(request: NextRequest) {
   const host = (request.headers.get('host') || '').toLowerCase();
 
   // Canonical host: www → apex (indexing / duplicate URLs)
@@ -14,6 +45,23 @@ export function middleware(request: NextRequest) {
   }
 
   const { pathname, search } = request.nextUrl;
+  const cleanPath = normalizeRedirectPath(pathname);
+
+  const staticTo = STATIC_REDIRECTS.get(cleanPath);
+  if (staticTo) return applyDestination(request, staticTo, 301);
+
+  if (
+    !pathname.startsWith('/admin') &&
+    !pathname.startsWith('/api') &&
+    !pathname.startsWith('/_next')
+  ) {
+    const rows = await liveRedirects();
+    const hit = rows.find((row) => normalizeRedirectPath(row.fromPath) === cleanPath);
+    if (hit?.toPath) {
+      return applyDestination(request, hit.toPath, hit.statusCode === 302 ? 302 : 301);
+    }
+  }
+
   if (!pathname.includes('//')) return NextResponse.next();
   const cleaned = pathname.replace(/\/{2,}/g, '/');
   if (cleaned === pathname) return NextResponse.next();

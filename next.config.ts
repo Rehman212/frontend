@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SEO_REDIRECTS } from "./app/lib/seo-redirects";
 
 const nextConfig: NextConfig = {
   async redirects() {
@@ -8,7 +9,6 @@ const nextConfig: NextConfig = {
       { source: '/tool/merge/pdf', destination: '/tool/merge-pdf', permanent: true },
       { source: '/tool/split', destination: '/tool/split-pdf', permanent: true },
       { source: '/tool/watermark', destination: '/tool/watermark-pdf', permanent: true },
-      { source: '/tool/extract', destination: '/tool/extract-pdf', permanent: true },
       { source: '/tool/compress', destination: '/tool/compress-pdf', permanent: true },
       { source: '/tool/rotate', destination: '/tool/rotate-pdf', permanent: true },
       { source: '/tool/repair', destination: '/tool/repair-pdf', permanent: true },
@@ -20,6 +20,11 @@ const nextConfig: NextConfig = {
       { source: '/tool/protect', destination: '/tool/protect-pdf', permanent: true },
       { source: '/tool/redact', destination: '/tool/redact-pdf', permanent: true },
       { source: '/tool/stamp', destination: '/tool/stamp-pdf', permanent: true },
+      ...SEO_REDIRECTS.map((item) => ({
+        source: item.source,
+        destination: item.destination,
+        permanent: true,
+      })),
     ];
   },
   images: {

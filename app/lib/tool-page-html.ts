@@ -10,6 +10,8 @@ export type ToolPageData = {
   content: string;
   features: ToolFeature[];
   faqs: ToolFaq[];
+  seoTitle?: string;
+  seoDescription?: string;
   createdAt?: string | null;
   updatedAt?: string | null;
   id?: string;
@@ -135,6 +137,8 @@ export function defaultToolPageData(tool: Tool): ToolPageData {
     content: defaultToolPageHtml(tool),
     features: defaultToolFeatures(tool),
     faqs: defaultToolFaqs(tool),
+    seoTitle: tool.seoTitle ?? '',
+    seoDescription: tool.seoDescription ?? '',
     createdAt: null,
     updatedAt: null,
   };
@@ -147,6 +151,8 @@ export function mergeToolPageData(tool: Tool, saved: Partial<ToolPageData> | nul
     !!(saved.heroTitle?.trim() ||
       saved.heroDescription?.trim() ||
       saved.content?.trim() ||
+      saved.seoTitle?.trim() ||
+      saved.seoDescription?.trim() ||
       (saved.features && saved.features.length) ||
       (saved.faqs && saved.faqs.length));
   if (!hasAny) return base;
@@ -157,6 +163,8 @@ export function mergeToolPageData(tool: Tool, saved: Partial<ToolPageData> | nul
     content: saved.content?.trim() || base.content,
     features: saved.features?.length ? saved.features : base.features,
     faqs: saved.faqs?.length ? saved.faqs : base.faqs,
+    seoTitle: saved.seoTitle?.trim() || base.seoTitle,
+    seoDescription: saved.seoDescription?.trim() || base.seoDescription,
     createdAt: saved.createdAt ?? null,
     updatedAt: saved.updatedAt ?? null,
     id: saved.id,
@@ -164,7 +172,9 @@ export function mergeToolPageData(tool: Tool, saved: Partial<ToolPageData> | nul
 }
 
 export function relatedToolsFor(tool: Tool) {
-  return TOOLS.filter((t) => t.category === tool.category && t.slug !== tool.slug).slice(0, 8);
+  return TOOLS.filter(
+    (t) => !t.hiddenFromCatalog && t.category === tool.category && t.slug !== tool.slug,
+  ).slice(0, 8);
 }
 
 export function categoryLabel(tool: Tool) {

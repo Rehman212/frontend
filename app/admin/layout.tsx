@@ -69,6 +69,12 @@ const NAV_SECTIONS: NavSection[] = [
         label: 'Sitemap',
         icon: <IconSitemap className="w-[18px] h-[18px]" />,
       },
+      {
+        href: '/admin/redirects',
+        label: 'Redirects',
+        icon: <IconExternal className="w-[18px] h-[18px]" />,
+        match: (p) => p.startsWith('/admin/redirects'),
+      },
     ],
   },
   {

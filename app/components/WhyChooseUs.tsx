@@ -1,4 +1,4 @@
-import { TOOLS, CATEGORIES } from '../lib/tools';
+import { CATEGORIES, catalogTools } from '../lib/tools';
 import { fillHomeVars, type HomePageContent } from '../lib/home-page';
 
 const REASONS = [
@@ -70,7 +70,7 @@ const REASONS = [
 ];
 
 export function WhyChooseUs({ home }: { home: HomePageContent }) {
-  const totalTools = TOOLS.length;
+  const totalTools = catalogTools().length;
   const totalCategories = CATEGORIES.length;
 
   return (

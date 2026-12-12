@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { TOOLS, CATEGORIES, type Tool } from '../lib/tools';
+import { TOOLS, CATEGORIES, type Tool, toolLinkLabel } from '../lib/tools';
 import type { HomePageContent } from '../lib/home-page';
 
 const POPULAR_SLUGS = [
@@ -12,6 +12,8 @@ const POPULAR_SLUGS = [
   'remove-background',
   'pdf-to-image',
   'split-pdf',
+  'unlock-pdf',
+  'organize-pdf',
   'word-to-pdf',
   'watermark-pdf',
   'jpg-to-png',
@@ -44,7 +46,7 @@ function ToolSlideCard({ tool, inert }: { tool: Tool; inert?: boolean }) {
 
       <div className="flex-1 min-w-0 pr-6">
         <p className="text-sm font-bold text-slate-900 truncate group-hover:text-[#2596be] transition-colors leading-tight">
-          {tool.name}
+          {toolLinkLabel(tool)}
         </p>
         <p className="text-[11px] text-slate-500 truncate mt-0.5">{getCategoryLabel(tool.category)}</p>
       </div>

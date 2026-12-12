@@ -30,6 +30,8 @@ function normalize(raw: Partial<ToolPageData> & { slug: string }): ToolPageData 
     content: raw.content ?? '',
     features: Array.isArray(raw.features) ? raw.features : [],
     faqs: Array.isArray(raw.faqs) ? raw.faqs : [],
+    seoTitle: raw.seoTitle ?? '',
+    seoDescription: raw.seoDescription ?? '',
     createdAt: raw.createdAt ?? null,
     updatedAt: raw.updatedAt ?? null,
     id: raw.id,
@@ -72,6 +74,8 @@ export async function saveToolPageContent(
       content: data.content,
       features: data.features,
       faqs: data.faqs,
+      seoTitle: data.seoTitle,
+      seoDescription: data.seoDescription,
     }),
   });
   if (!res.ok) throw new Error(await parseError(res, 'Failed to save tool page'));

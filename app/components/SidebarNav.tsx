@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CATEGORIES, TOOLS } from '../lib/tools';
+import { CATEGORIES, catalogTools, TOOLS } from '../lib/tools';
 
 const pdfCats = CATEGORIES.filter((c) => !c.id.startsWith('img-'));
 const imgCats = CATEGORIES.filter((c) =>  c.id.startsWith('img-'));
@@ -14,7 +14,7 @@ const groups = [
 
 // Map category id → tools
 const toolsByCategory: Record<string, typeof TOOLS> = {};
-for (const tool of TOOLS) {
+for (const tool of catalogTools()) {
   if (!toolsByCategory[tool.category]) toolsByCategory[tool.category] = [];
   toolsByCategory[tool.category].push(tool);
 }
