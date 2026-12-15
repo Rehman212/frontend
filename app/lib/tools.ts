@@ -363,7 +363,6 @@ export const TOOLS: Tool[] = [
     params: [
       { name: 'pages', label: 'Page Order (e.g. 3,1,2 or 1-3,5)', type: 'text', defaultValue: '', placeholder: '3,1,2 or 1-3,5' },
     ],
-    keywordAnchor: 'Free PDF organizer',
     seoTitle: 'Free PDF Organizer | Organize PDF Pages Online',
     seoDescription:
       'Free PDF organizer by GoDocLab. Organize PDF pages, reorder, rotate and delete pages online for free, no sign-up and no install.',
