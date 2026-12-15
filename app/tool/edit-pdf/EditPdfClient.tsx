@@ -62,7 +62,7 @@ async function pdfjs() {
 const uid = () => `${Date.now()}-${Math.random()}`;
 
 /* ═══════════════════════════════════════════════════════════════════════════ */
-export default function EditPdfClient() {
+export default function EditPdfClient({ startEditingText = false }: { startEditingText?: boolean }) {
 
   /* core */
   const [file, setFile]         = useState<File | null>(null);
@@ -103,7 +103,7 @@ export default function EditPdfClient() {
   const [drawDrag, setDrawDrag]   = useState<{ fx: number; fy: number } | null>(null);
 
   /* ── edit-existing-text mode ── */
-  const [editTextMode, setEditTextMode]       = useState(false);
+  const [editTextMode, setEditTextMode]       = useState(startEditingText);
   const [pageTextItems, setPageTextItems]     = useState<PdfTextItem[]>([]);
   const [extractingText, setExtractingText]   = useState(false);
   const [editingItem, setEditingItem]         = useState<EditingItem | null>(null);
@@ -509,7 +509,7 @@ export default function EditPdfClient() {
       <div className="bg-white border-b px-6 py-4 flex items-center gap-3 shadow-sm">
         <Link href="/" className="text-gray-400 hover:text-gray-600 text-sm font-medium">← Back</Link>
         <span className="text-gray-300">|</span>
-        <h1 className="text-lg font-bold text-gray-800">Edit PDF</h1>
+        <h1 className="text-lg font-bold text-gray-800">{startEditingText ? 'Edit Text' : 'Edit PDF'}</h1>
       </div>
       <div className="flex-1 flex items-center justify-center p-8">
         <div

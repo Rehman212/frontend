@@ -37,6 +37,11 @@ export interface Tool {
   keywordAnchor?: string;
   /** Hide from public catalogs while keeping the slug for redirects. */
   hiddenFromCatalog?: boolean;
+  /** Shown above the upload box. */
+  helpNote?: string;
+  alsoTry?: { href: string; label: string }[];
+  /** Force this download filename instead of the uploaded file name. */
+  downloadFileName?: string;
 }
 
 export const CATEGORIES = [
@@ -63,7 +68,10 @@ export const TOOLS: Tool[] = [
     slug: 'merge-pdf',
     name: 'Merge PDF',
     keywordAnchor: 'Merge PDF files online',
-    description: 'Combine multiple PDF files into one single document',
+    description: 'Combine whole PDF files into one document, in the order you add them.',
+    helpNote: 'Joins every page of every file. Need only some pages from each file? Use Selective Page Merge.',
+    alsoTry: [{ href: '/tool/selective-merge', label: 'Selective Page Merge' }],
+    downloadFileName: 'merged.pdf',
     icon: '🔀',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -81,7 +89,13 @@ export const TOOLS: Tool[] = [
   {
     slug: 'split-pdf',
     name: 'Split PDF',
-    description: 'Split a PDF into separate pages or page ranges',
+    description: 'Cut one PDF into several smaller files, by page ranges or every N pages.',
+    helpNote: 'To split by file size or by chapter, use Split by Size or Split by Bookmark. Want to delete pages instead? Use Delete Pages.',
+    alsoTry: [
+      { href: '/tool/split-by-size', label: 'Split by Size' },
+      { href: '/tool/split-by-bookmark', label: 'Split by Bookmark' },
+      { href: '/tool/delete-pages', label: 'Delete Pages' },
+    ],
     icon: '✂️',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -101,7 +115,6 @@ export const TOOLS: Tool[] = [
         options: [
           { value: 'ranges', label: 'By Page Ranges' },
           { value: 'fixed_range', label: 'Every N Pages' },
-          { value: 'remove_pages', label: 'Remove Pages' },
         ],
         defaultValue: 'ranges',
       },
@@ -116,7 +129,10 @@ export const TOOLS: Tool[] = [
   {
     slug: 'selective-merge',
     name: 'Selective Page Merge',
-    description: 'Merge only specific pages from different PDF documents into one',
+    description: 'Pick exact pages from several PDFs and combine them into one file.',
+    helpNote: 'Example: pages 1–5 from the first PDF and pages 4–13 from the second. Type a range for each file, separated by "|": 1-5 | 4-13. To join complete files, use Merge PDF.',
+    alsoTry: [{ href: '/tool/merge-pdf', label: 'Merge PDF' }],
+    downloadFileName: 'merged.pdf',
     icon: '📑',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -189,7 +205,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'delete-pages',
     name: 'Delete Pages',
-    description: 'Remove unwanted pages from a PDF document',
+    description: 'Remove pages you don\'t want and download the rest.',
+    helpNote: 'The opposite of Extract Pages: list the pages to remove, not the pages to keep.',
+    alsoTry: [{ href: '/tool/extract-pages', label: 'Extract Pages' }],
     icon: '🗑️',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -210,6 +228,7 @@ export const TOOLS: Tool[] = [
   {
     slug: 'rotate-pages',
     name: 'Rotate Pages',
+    hiddenFromCatalog: true,
     description: 'Change the orientation of specific pages within a PDF',
     icon: '↩️',
     color: '#3b82f6',
@@ -242,7 +261,12 @@ export const TOOLS: Tool[] = [
   {
     slug: 'reorder-pages',
     name: 'Reorder Pages',
-    description: 'Change the sequence of pages within a PDF document',
+    description: 'Change the order of pages without removing any.',
+    helpNote: 'Type the new order, like 3, 1, 2. Pages you don\'t list stay after them in their original order, so nothing is lost.',
+    alsoTry: [
+      { href: '/tool/organize-pdf', label: 'Organize PDF' },
+      { href: '/tool/delete-pages', label: 'Delete Pages' },
+    ],
     icon: '🔃',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -255,7 +279,7 @@ export const TOOLS: Tool[] = [
     outputFormat: 'reordered.pdf',
     outputMime: 'application/pdf',
     params: [
-      { name: 'order', label: 'New Page Order (e.g. 3, 1, 2, 4)', type: 'text', defaultValue: '', placeholder: '3, 1, 2, 4' },
+      { name: 'order', label: 'Pages to move to the front (e.g. 3, 1, 2)', type: 'text', defaultValue: '', placeholder: '3, 1, 2' },
     ],
     seoTitle: 'Free PDF Reorder Pages Tool | Rearrange PDF Pages Online',
     seoDescription: 'Use our free reorder pages tool to rearrange PDF pages instantly online. Fast, easy, and 100% online — no installation needed.',
@@ -263,7 +287,12 @@ export const TOOLS: Tool[] = [
   {
     slug: 'extract-pages',
     name: 'Extract Pages',
-    description: 'Pull out selected pages from a PDF into a new document',
+    description: 'Copy selected pages into a new PDF. Your original file stays complete.',
+    helpNote: 'Example: take pages 2–4 and 7 out of a report. Pages stay in their original order. Pick one combined PDF or one PDF per page.',
+    alsoTry: [
+      { href: '/tool/delete-pages', label: 'Delete Pages' },
+      { href: '/tool/organize-pdf', label: 'Organize PDF' },
+    ],
     icon: '📤',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -276,7 +305,17 @@ export const TOOLS: Tool[] = [
     outputFormat: 'extracted.pdf',
     outputMime: 'application/pdf',
     params: [
-      { name: 'pages', label: 'Pages to Extract (e.g. 1-3, 5)', type: 'text', defaultValue: '', placeholder: '1-3, 5' },
+      { name: 'pages', label: 'Pages to copy (e.g. 2-4, 7)', type: 'text', defaultValue: '', placeholder: '2-4, 7' },
+      {
+        name: 'output',
+        label: 'Output',
+        type: 'select',
+        options: [
+          { value: 'combined', label: 'One combined PDF' },
+          { value: 'per_page', label: 'One PDF per page (ZIP)' },
+        ],
+        defaultValue: 'combined',
+      },
     ],
     seoTitle: 'Free Extract PDF Pages Tool | Split Pages Online',
     seoDescription: 'Use our free extract pages tool to extract PDF pages instantly online. Fast, easy, and 100% free—no installation needed. Try GoDocLab now!',
@@ -302,7 +341,14 @@ export const TOOLS: Tool[] = [
   {
     slug: 'organize-pdf',
     name: 'Organize PDF',
-    description: 'Reorder, remove or rearrange pages in your PDF document',
+    keywordAnchor: 'Free PDF organizer',
+    description: 'See every page as a thumbnail, then drag to reorder, delete or rotate it in one place.',
+    helpNote: 'The all-in-one page tool. For one quick job, use Reorder Pages, Delete Pages or Extract Pages.',
+    alsoTry: [
+      { href: '/tool/reorder-pages', label: 'Reorder Pages' },
+      { href: '/tool/delete-pages', label: 'Delete Pages' },
+      { href: '/tool/extract-pages', label: 'Extract Pages' },
+    ],
     icon: '🗂️',
     color: '#3b82f6',
     bgColor: '#eff6ff',
@@ -401,19 +447,21 @@ export const TOOLS: Tool[] = [
   {
     slug: 'rotate-pdf',
     name: 'Rotate PDF',
-    description: 'Rotate PDF pages to the correct orientation',
+    description: 'Rotate all pages, or only the pages you choose, by 90°, 180° or 270°.',
+    helpNote: 'Leave "all" to turn the whole document, or type page numbers like 3, 6 to fix only the sideways pages.',
     icon: '🔄',
     color: '#06b6d4',
     bgColor: '#ecfeff',
     borderColor: '#a5f3fc',
     category: 'optimize',
-    apiEndpoint: '/pdf/rotate',
+    apiEndpoint: '/pdf/rotate-pages',
     multipleFiles: false,
     inputLabel: 'Select PDF to rotate',
     acceptedFormats: '.pdf',
     outputFormat: 'rotated.pdf',
     outputMime: 'application/pdf',
     params: [
+      { name: 'pages', label: 'Pages to rotate (or "all")', type: 'text', defaultValue: 'all', placeholder: 'all or 3, 6' },
       {
         name: 'rotation',
         label: 'Rotation Degrees',
@@ -426,8 +474,9 @@ export const TOOLS: Tool[] = [
         defaultValue: '90',
       },
     ],
-    seoTitle: 'Free Image Rotate Tool | Rotate Images Online',
-    seoDescription: 'Use our free image rotate tool to rotate images instantly in any direction. Fast, easy, and 100% online — no installation needed. Try GoDocLab now!',
+    seoTitle: 'Rotate PDF Online Free | Rotate Selected or All Pages',
+    seoDescription:
+      'Rotate all PDF pages or only the pages you choose by 90, 180 or 270 degrees. Free online, no sign-up and no install.',
   },
   {
     slug: 'repair-pdf',
@@ -636,10 +685,12 @@ export const TOOLS: Tool[] = [
     seoDescription: 'Use our free PDF to image tool to convert PDF pages into JPG or PNG instantly. Fast, easy, and 100% online — no installation needed.',
   },
   {
-    slug: 'extract-pdf',
-    name: 'Extract Pages',
-    hiddenFromCatalog: true,
-    description: 'Extract pages or images from a PDF as a ZIP archive',
+    slug: 'extract-images-from-pdf',
+    name: 'Extract Images from PDF',
+    keywordAnchor: 'Extract images from PDF',
+    description: 'Save every photo and graphic inside a PDF as separate image files in a ZIP.',
+    helpNote: 'To turn whole pages into pictures, use PDF to Image.',
+    alsoTry: [{ href: '/tool/pdf-to-image', label: 'PDF to Image' }],
     icon: '📤',
     color: '#16a34a',
     bgColor: '#f0fdf4',
@@ -651,20 +702,9 @@ export const TOOLS: Tool[] = [
     acceptedFormats: '.pdf',
     outputFormat: 'extracted.zip',
     outputMime: 'application/zip',
-    params: [
-      {
-        name: 'mode',
-        label: 'Extract Mode',
-        type: 'select',
-        options: [
-          { value: 'pages', label: 'Extract as individual PDF pages' },
-          { value: 'images', label: 'Extract embedded images' },
-        ],
-        defaultValue: 'pages',
-      },
-    ],
-    seoTitle: 'Free PDF Extract Tool | Extract Pages Online',
-    seoDescription: 'Use our free PDF extract tool to extract pages from PDF instantly online. Fast, easy, and 100% free—no installation needed. Try GoDocLab now!',
+    seoTitle: 'Extract Images from PDF | Save PDF Photos as a ZIP',
+    seoDescription:
+      'Extract embedded images from a PDF and download them as separate files in a ZIP. To convert whole pages, use PDF to Image.',
   },
   {
     slug: 'pdf-to-text',
@@ -863,6 +903,7 @@ export const TOOLS: Tool[] = [
     name: 'Remove Watermark from PDF',
     keywordAnchor: 'Remove watermark from PDF',
     description: 'Remove text or image watermarks from PDF pages',
+    alsoTry: [{ href: '/tool/remove-watermark', label: 'Remove Watermark from Image' }],
     icon: '🧹',
     color: '#f97316',
     bgColor: '#fff7ed',
@@ -1192,7 +1233,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'edit-pdf',
     name: 'Edit PDF',
-    description: 'Add text, images, and annotations anywhere on your PDF pages',
+    description: 'Add text, highlight, erase or change existing text directly on your PDF.',
+    helpNote: 'For fixing a word or number only, use Edit Text.',
+    alsoTry: [{ href: '/tool/edit-text', label: 'Edit Text' }],
     icon: '📝',
     color: '#f97316',
     bgColor: '#fff7ed',
@@ -1220,7 +1263,9 @@ export const TOOLS: Tool[] = [
   {
     slug: 'edit-text',
     name: 'Edit Text',
-    description: 'Cover existing text with a background block and write replacement text at the same position',
+    description: 'Replace wrong words, names or numbers in a PDF. Click the text, type the correction, download.',
+    helpNote: 'To add new text, highlights or shapes, use Edit PDF.',
+    alsoTry: [{ href: '/tool/edit-pdf', label: 'Edit PDF' }],
     icon: '✏️',
     color: '#f97316',
     bgColor: '#fff7ed',
@@ -1764,8 +1809,13 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'jpg-to-png',
-    name: 'Convert to PNG',
+    name: 'JPG to PNG Converter',
+    keywordAnchor: 'JPG to PNG converter',
     description: 'Convert JPG or JPEG images to PNG format with full transparency support',
+    alsoTry: [
+      { href: '/tool/png-to-jpg', label: 'PNG to JPG Converter' },
+      { href: '/tool/image-format-converter', label: 'Image Converter' },
+    ],
     icon: '🖼️',
     color: '#8b5cf6',
     bgColor: '#f5f3ff',
@@ -1782,8 +1832,13 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'png-to-jpg',
-    name: 'Convert to JPG/JPEG',
+    name: 'PNG to JPG Converter',
+    keywordAnchor: 'PNG to JPG converter',
     description: 'Convert PNG images to JPG/JPEG; transparent areas become a solid background',
+    alsoTry: [
+      { href: '/tool/jpg-to-png', label: 'JPG to PNG Converter' },
+      { href: '/tool/image-format-converter', label: 'Image Converter' },
+    ],
     icon: '📸',
     color: '#8b5cf6',
     bgColor: '#f5f3ff',
@@ -1838,8 +1893,13 @@ export const TOOLS: Tool[] = [
   },
   {
     slug: 'image-format-converter',
-    name: 'Any-to-Any Converter',
-    description: 'Universal image converter supporting BMP, TIFF, AVIF, GIF, SVG, HEIC, WebP and more',
+    name: 'Image Converter (JPG, PNG, WebP, AVIF, ICO, and more)',
+    keywordAnchor: 'Image converter online',
+    description: 'Convert between JPG, PNG, WebP, AVIF, BMP, TIFF, GIF, ICO and more.',
+    alsoTry: [
+      { href: '/tool/jpg-to-png', label: 'JPG to PNG Converter' },
+      { href: '/tool/png-to-jpg', label: 'PNG to JPG Converter' },
+    ],
     icon: '🔀',
     color: '#8b5cf6',
     bgColor: '#f5f3ff',
@@ -2250,6 +2310,7 @@ export const TOOLS: Tool[] = [
     name: 'Remove Watermark from Image',
     keywordAnchor: 'Remove watermark from image',
     description: 'Remove semi-transparent watermarks and overlay text from images',
+    alsoTry: [{ href: '/tool/pdf-remove-watermark', label: 'Remove Watermark from PDF' }],
     icon: '🧹',
     color: '#6366f1',
     bgColor: '#eef2ff',

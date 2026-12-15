@@ -320,7 +320,7 @@ export default function ToolClient({ slug }: { slug: string }) {
       const detectedExt = mimeToExt[blob.type.split(';')[0].trim()] ??
         (tool.outputFormat.includes('.') ? tool.outputFormat.split('.').pop()! : tool.outputFormat);
       const origBase = (files[0]?.name ?? '').replace(/\.[^.]+$/, '') || 'output';
-      setDownloadName(`${origBase}.${detectedExt}`);
+      setDownloadName(tool.downloadFileName || `${origBase}.${detectedExt}`);
 
       if (user) {
         const originalFileName = files[0]?.name ?? '';
@@ -423,9 +423,26 @@ export default function ToolClient({ slug }: { slug: string }) {
               <h1 className="text-4xl sm:text-5xl font-black tracking-tight leading-[1.05] mb-4">
                 {heroTitle}
               </h1>
-              <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-lg mb-8">
+              <p className="text-slate-300 text-base sm:text-lg leading-relaxed max-w-lg mb-4">
                 {heroDescription}
               </p>
+              {(tool.helpNote || tool.alsoTry?.length) && (
+                <div className="mb-8 max-w-lg rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-slate-300 leading-relaxed">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400 mb-1">
+                    Which tool do I need?
+                  </p>
+                  {tool.helpNote && <p>{tool.helpNote}</p>}
+                  {tool.alsoTry && tool.alsoTry.length > 0 && (
+                    <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1">
+                      {tool.alsoTry.map((item) => (
+                        <Link key={item.href} href={item.href} className="font-semibold underline" style={{ color: accentColor }}>
+                          {item.label}
+                        </Link>
+                      ))}
+                    </p>
+                  )}
+                </div>
+              )}
 
               <div className="flex flex-wrap gap-2 mb-8">
                 {['Upload', 'Configure', 'Download'].map((step, i) => (

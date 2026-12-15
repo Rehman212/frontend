@@ -1,6 +1,7 @@
 export const SEO_REDIRECTS: { source: string; destination: string }[] = [
-  { source: '/tool/extract-pdf', destination: '/tool/extract-pages' },
-  { source: '/tool/extract', destination: '/tool/extract-pages' },
+  { source: '/tool/extract-pdf', destination: '/tool/extract-images-from-pdf' },
+  { source: '/tool/extract', destination: '/tool/extract-images-from-pdf' },
+  { source: '/tool/rotate-pages', destination: '/tool/rotate-pdf' },
   { source: '/blog/split-pdf-online', destination: '/tool/split-pdf' },
   { source: '/blog/merge-pdf-online-tool', destination: '/tool/merge-pdf' },
   { source: '/blog/pdf-to-word-converter', destination: '/tool/pdf-to-word' },
