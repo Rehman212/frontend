@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Script from "next/script";
 import "./globals.css";
 import { Providers } from "./components/Providers";
 import { JsonLd } from "./components/JsonLd";
+import { CustomCodeBody, CustomCodeHead } from "./components/CustomSiteCode";
+import { fetchCustomCodes } from "./lib/custom-code";
 import { siteGraph } from "./lib/json-ld";
 
 export const metadata: Metadata = {
@@ -27,18 +30,27 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const pathname = (await headers()).get("x-gdl-pathname") || "";
+  const codes = pathname.startsWith("/admin")
+    ? { headerCode: "", footerCode: "" }
+    : await fetchCustomCodes();
+
   return (
     <html
       lang="en"
       className="h-full antialiased"
       suppressHydrationWarning
     >
+      <head>
+        <CustomCodeHead html={codes.headerCode} />
+      </head>
       <body className="min-h-full flex flex-col">
+        <CustomCodeBody html={codes.headerCode} slot="header" />
         <Script
           id="adsense"
           async
@@ -58,6 +70,7 @@ export default function RootLayout({
         </Script>
         <JsonLd data={siteGraph()} />
         <Providers>{children}</Providers>
+        <CustomCodeBody html={codes.footerCode} slot="footer" />
       </body>
     </html>
   );

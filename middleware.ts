@@ -62,10 +62,16 @@ export async function middleware(request: NextRequest) {
     }
   }
 
-  if (!pathname.includes('//')) return NextResponse.next();
+  if (!pathname.includes('//')) return nextWithPath(request);
   const cleaned = pathname.replace(/\/{2,}/g, '/');
-  if (cleaned === pathname) return NextResponse.next();
+  if (cleaned === pathname) return nextWithPath(request);
   return NextResponse.redirect(new URL(cleaned + search, request.url), 301);
+}
+
+function nextWithPath(request: NextRequest) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set('x-gdl-pathname', request.nextUrl.pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 export const config = {

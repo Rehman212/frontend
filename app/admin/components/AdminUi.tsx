@@ -198,12 +198,14 @@ export function TextArea({
   placeholder,
   rows = 5,
   disabled,
+  className,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
   rows?: number;
   disabled?: boolean;
+  className?: string;
 }) {
   return (
     <textarea
@@ -212,7 +214,7 @@ export function TextArea({
       placeholder={placeholder}
       rows={rows}
       disabled={disabled}
-      className="w-full px-3.5 py-2.5 rounded-lg text-sm text-gray-900 placeholder-gray-400 outline-none resize-y transition-colors focus:ring-2 bg-white disabled:bg-gray-50 disabled:text-gray-600"
+      className={`w-full px-3.5 py-2.5 rounded-lg text-sm text-gray-900 placeholder-gray-400 outline-none resize-y transition-colors focus:ring-2 bg-white disabled:bg-gray-50 disabled:text-gray-600 ${className ?? ''}`}
       style={{ border: '1px solid #e5e7eb' }}
     />
   );

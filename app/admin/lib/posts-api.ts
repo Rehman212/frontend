@@ -147,30 +147,58 @@ export async function fetchPublishedPostBySlug(slug: string): Promise<BlogPost |
   return res.json();
 }
 
-export async function fetchSiteSettings(): Promise<{ blogPostsPerPage: number }> {
+export type SiteSettings = {
+  blogPostsPerPage: number;
+  headerCode: string;
+  footerCode: string;
+};
+
+function readSiteSettings(data: {
+  blogPostsPerPage?: number;
+  headerCode?: unknown;
+  footerCode?: unknown;
+}): SiteSettings {
+  const n = Number(data.blogPostsPerPage);
+  return {
+    blogPostsPerPage: Number.isFinite(n) ? Math.min(48, Math.max(3, Math.round(n))) : 9,
+    headerCode: typeof data.headerCode === 'string' ? data.headerCode : '',
+    footerCode: typeof data.footerCode === 'string' ? data.footerCode : '',
+  };
+}
+
+export async function fetchSiteSettings(): Promise<SiteSettings> {
   try {
     const res = await fetch(`${API}/site-settings`, { cache: 'no-store' });
-    if (!res.ok) return { blogPostsPerPage: 9 };
-    const data = (await res.json()) as { blogPostsPerPage?: number };
-    const n = Number(data.blogPostsPerPage);
-    if (!Number.isFinite(n)) return { blogPostsPerPage: 9 };
-    return { blogPostsPerPage: Math.min(48, Math.max(3, Math.round(n))) };
+    if (!res.ok) return { blogPostsPerPage: 9, headerCode: '', footerCode: '' };
+    return readSiteSettings(
+      (await res.json()) as {
+        blogPostsPerPage?: number;
+        headerCode?: unknown;
+        footerCode?: unknown;
+      },
+    );
   } catch {
-    return { blogPostsPerPage: 9 };
+    return { blogPostsPerPage: 9, headerCode: '', footerCode: '' };
   }
 }
 
 export async function updateSiteSettings(
   token: string,
-  payload: { blogPostsPerPage: number },
-): Promise<{ blogPostsPerPage: number }> {
+  payload: { blogPostsPerPage?: number; headerCode?: string; footerCode?: string },
+): Promise<SiteSettings> {
   const res = await fetch(`${API}/admin/site-settings`, {
     method: 'PATCH',
     headers: authHeaders(token),
     body: JSON.stringify(payload),
   });
   if (!res.ok) throw new Error(await parseError(res, 'Failed to save site settings'));
-  return res.json();
+  return readSiteSettings(
+    (await res.json()) as {
+      blogPostsPerPage?: number;
+      headerCode?: unknown;
+      footerCode?: unknown;
+    },
+  );
 }
 
 export async function fixAllPostHeadings(

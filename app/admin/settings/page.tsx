@@ -9,6 +9,7 @@ import {
   PageHeader,
   PrimaryButton,
   SecondaryButton,
+  TextArea,
   TextInput,
 } from '../components/AdminUi';
 import { fetchSiteSettings, updateSiteSettings } from '../lib/posts-api';
@@ -58,6 +59,12 @@ export default function SettingsPage() {
   const [blogMsg, setBlogMsg] = useState('');
   const [blogErr, setBlogErr] = useState('');
 
+  const [headerCode, setHeaderCode] = useState('');
+  const [footerCode, setFooterCode] = useState('');
+  const [savingCode, setSavingCode] = useState(false);
+  const [codeMsg, setCodeMsg] = useState('');
+  const [codeErr, setCodeErr] = useState('');
+
   useEffect(() => {
     if (!user) return;
     setUsername(user.username);
@@ -71,7 +78,11 @@ export default function SettingsPage() {
 
   useEffect(() => {
     fetchSiteSettings()
-      .then((s) => setBlogPostsPerPage(String(s.blogPostsPerPage)))
+      .then((s) => {
+        setBlogPostsPerPage(String(s.blogPostsPerPage));
+        setHeaderCode(s.headerCode);
+        setFooterCode(s.footerCode);
+      })
       .catch(() => undefined);
   }, []);
 
@@ -167,6 +178,26 @@ export default function SettingsPage() {
     }
   };
 
+  const handleSaveCode = async () => {
+    setCodeErr('');
+    setCodeMsg('');
+    if (headerCode.length > 50000 || footerCode.length > 50000) {
+      setCodeErr('Header and footer code must each be 50,000 characters or less.');
+      return;
+    }
+    setSavingCode(true);
+    try {
+      const saved = await updateSiteSettings(token, { headerCode, footerCode });
+      setHeaderCode(saved.headerCode);
+      setFooterCode(saved.footerCode);
+      setCodeMsg('Custom header and footer code saved. Refresh the public site to confirm.');
+    } catch (e) {
+      setCodeErr(e instanceof Error ? e.message : 'Failed to save custom code');
+    } finally {
+      setSavingCode(false);
+    }
+  };
+
   const handleSaveBlog = async () => {
     setBlogErr('');
     setBlogMsg('');
@@ -191,7 +222,7 @@ export default function SettingsPage() {
     <div>
       <PageHeader
         title="Settings"
-        description="Update your account, logos, and how the public blog listing is shown."
+        description="Update your account, logos, blog listing, and custom header or footer code."
       />
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 max-w-5xl">
@@ -376,6 +407,57 @@ export default function SettingsPage() {
           <div className="mt-5">
             <PrimaryButton onClick={handleSaveBlog} disabled={savingBlog}>
               {savingBlog ? 'Saving…' : 'Save Blog Settings'}
+            </PrimaryButton>
+          </div>
+        </Card>
+
+        <Card className="xl:col-span-2">
+          <h2 className="text-sm font-bold text-gray-900 mb-1">Custom code</h2>
+          <p className="text-xs text-gray-500 mb-5">
+            Paste snippets for Google Analytics, Search Console, or other tags. Header code is added
+            to the public page head. Footer code is added before the end of the public page.
+          </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div>
+              <FieldLabel>Header code</FieldLabel>
+              <TextArea
+                value={headerCode}
+                onChange={setHeaderCode}
+                rows={10}
+                className="font-mono text-xs"
+                placeholder={'<meta name="google-site-verification" content="..." />\n<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXX"></script>'}
+              />
+              <p className="text-[11px] text-gray-400 mt-1.5">
+                Use this for Search Console verification and Analytics scripts.
+              </p>
+            </div>
+            <div>
+              <FieldLabel>Footer code</FieldLabel>
+              <TextArea
+                value={footerCode}
+                onChange={setFooterCode}
+                rows={10}
+                className="font-mono text-xs"
+                placeholder="<!-- Optional scripts or noscript tags for the end of the page -->"
+              />
+              <p className="text-[11px] text-gray-400 mt-1.5">
+                Use this for tags that should load at the end of the page.
+              </p>
+            </div>
+          </div>
+          {codeErr && (
+            <p className="mt-4 text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+              {codeErr}
+            </p>
+          )}
+          {codeMsg && (
+            <p className="mt-4 text-xs text-emerald-700 bg-emerald-50 border border-emerald-100 rounded-lg px-3 py-2">
+              {codeMsg}
+            </p>
+          )}
+          <div className="mt-5">
+            <PrimaryButton onClick={handleSaveCode} disabled={savingCode}>
+              {savingCode ? 'Saving…' : 'Save Custom Code'}
             </PrimaryButton>
           </div>
         </Card>
