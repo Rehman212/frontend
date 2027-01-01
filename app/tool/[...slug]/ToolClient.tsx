@@ -317,10 +317,18 @@ export default function ToolClient({ slug }: { slug: string }) {
         'image/jpeg':           'jpg',
         'image/webp':           'webp',
       };
-      const detectedExt = mimeToExt[blob.type.split(';')[0].trim()] ??
+      let detectedExt = mimeToExt[blob.type.split(';')[0].trim()] ??
         (tool.outputFormat.includes('.') ? tool.outputFormat.split('.').pop()! : tool.outputFormat);
+      // image/jpeg maps to .jpg above, which silently undid the user's
+      // .jpeg choice in the JPG/JPEG Extension Update tool.
+      if (tool.slug === 'jpg-jpeg-update' && (params['output_extension'] === 'jpeg' || params['output_extension'] === 'jpg')) {
+        detectedExt = params['output_extension'];
+      }
       const origBase = (files[0]?.name ?? '').replace(/\.[^.]+$/, '') || 'output';
-      setDownloadName(tool.downloadFileName || `${origBase}.${detectedExt}`);
+      const listName = tool.slug === 'form-field-management' && params['action'] === 'list'
+        ? 'fields.json'
+        : null;
+      setDownloadName(listName || tool.downloadFileName || `${origBase}.${detectedExt}`);
 
       if (user) {
         const originalFileName = files[0]?.name ?? '';

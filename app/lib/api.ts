@@ -62,10 +62,17 @@ export async function apiPostBlob(
   const contentType = (res.headers.get('content-type') || '').toLowerCase();
   if (contentType.includes('application/json')) {
     const payload = (await res.json()) as { mime?: string; data?: string; message?: string };
-    if (typeof payload.data === 'string' && payload.data.length > 0) {
+    if (payload && typeof payload === 'object' && typeof payload.data === 'string' && payload.data.length > 0) {
       return base64ToBlob(payload.data, payload.mime || 'application/pdf');
     }
-    throw new Error(payload.message || 'Empty result from server');
+    // Some tools (export-form-data, validate-form, form-field-management,
+    // validate-pdfa) return their result as plain JSON instead of the
+    // base64 envelope. That JSON *is* the output file — download it
+    // instead of reporting "Empty result from server".
+    if (payload !== null && payload !== undefined) {
+      return new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    }
+    throw new Error('Empty result from server');
   }
   return res.blob();
 }
