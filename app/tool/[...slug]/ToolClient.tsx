@@ -42,6 +42,8 @@ export default function ToolClient({ slug }: { slug: string }) {
   const [downloadUrl, setDownloadUrl]   = useState('');
   const [downloadName, setDownloadName] = useState('');
   const [saved, setSaved]               = useState(false);
+  const [progressText, setProgressText] = useState('');
+  const [progressPct, setProgressPct]   = useState<number | null>(null);
   const [params, setParams]             = useState<Record<string, string>>(() => {
     if (!tool?.params) return {};
     return Object.fromEntries(
@@ -288,19 +290,48 @@ export default function ToolClient({ slug }: { slug: string }) {
     setError('');
     setDownloadUrl('');
     setSaved(false);
+    setProgressText('');
+    setProgressPct(null);
 
     try {
-      const formData = new FormData();
-      if (tool.multipleFiles) {
-        files.forEach((f) => formData.append('files', f));
-      } else if (files.length > 0) {
-        formData.append('file', files[0]);
-      }
-      Object.entries(params).forEach(([k, v]) => {
-        if (v !== '') formData.append(k, v);
-      });
+      let blob: Blob;
+      if (tool.slug === 'remove-background' && files.length > 0) {
+        // Run the model in the user's browser: on the t3.micro server this
+        // took >60s and nginx returned 504. Dynamic import keeps the model
+        // code out of every other tool's bundle. First use downloads the
+        // quantized model (~40 MB) from the IMG.LY CDN, then it is cached.
+        setProgressText('Loading background removal model...');
+        const { removeBackground } = await import('@imgly/background-removal');
+        blob = await removeBackground(files[0], {
+          model: 'isnet_quint8',
+          output: { format: 'image/png' },
+          progress: (key, current, total) => {
+            if (total > 0) {
+              setProgressPct(Math.round((current / total) * 100));
+              setProgressText(
+                key.startsWith('fetch')
+                  ? 'Downloading model (first time only)...'
+                  : 'Removing background...',
+              );
+            }
+          },
+        } as Parameters<typeof removeBackground>[1]);
+        if (!blob || blob.size === 0) {
+          throw new Error('Background removal produced an empty image. Please try another image.');
+        }
+      } else {
+        const formData = new FormData();
+        if (tool.multipleFiles) {
+          files.forEach((f) => formData.append('files', f));
+        } else if (files.length > 0) {
+          formData.append('file', files[0]);
+        }
+        Object.entries(params).forEach(([k, v]) => {
+          if (v !== '') formData.append(k, v);
+        });
 
-      const blob = await apiPostBlob(tool.apiEndpoint, formData);
+        blob = await apiPostBlob(tool.apiEndpoint, formData);
+      }
       const url  = URL.createObjectURL(blob);
       setDownloadUrl(url);
       // Detect actual extension from blob MIME type so e.g. split returns .pdf or .zip correctly
@@ -328,7 +359,8 @@ export default function ToolClient({ slug }: { slug: string }) {
       const listName = tool.slug === 'form-field-management' && params['action'] === 'list'
         ? 'fields.json'
         : null;
-      setDownloadName(listName || tool.downloadFileName || `${origBase}.${detectedExt}`);
+      setDownloadName(listName || tool.downloadFileName ||
+        (tool.slug === 'remove-background' ? `${origBase}-nobg.png` : `${origBase}.${detectedExt}`));
 
       if (user) {
         const originalFileName = files[0]?.name ?? '';
@@ -337,9 +369,15 @@ export default function ToolClient({ slug }: { slug: string }) {
         setSaved(true);
       }
     } catch (err) {
-      setError((err as Error).message);
+      setError(
+        tool.slug === 'remove-background'
+          ? 'Background removal could not run in this browser. Please try a recent Chrome, Edge or Firefox, or a smaller image.'
+          : (err as Error).message,
+      );
     } finally {
       setLoading(false);
+      setProgressText('');
+      setProgressPct(null);
     }
   };
 
@@ -818,6 +856,22 @@ export default function ToolClient({ slug }: { slug: string }) {
               </span>
             )}
           </button>
+        )}
+
+        {/* ── Client-side processing progress (remove-background) ── */}
+        {loading && progressText && (
+          <div className="mt-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-400 mb-1.5">
+              <span>{progressText}</span>
+              {progressPct !== null && <span>{progressPct}%</span>}
+            </div>
+            <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.1)' }}>
+              <div
+                className="h-full rounded-full transition-all duration-300"
+                style={{ width: `${progressPct ?? 15}%`, background: accentColor }}
+              />
+            </div>
+          </div>
         )}
 
         {/* ── Error ── */}
